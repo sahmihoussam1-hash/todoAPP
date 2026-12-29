@@ -4,7 +4,6 @@ require __DIR__ . '/db.php';
 $priorites = ['basse', 'moyenne', 'haute'];
 $erreur = '';
 
-// Ajouter une tâche
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $titre = trim($_POST['titre'] ?? '');
     $priorite = $_POST['priorite'] ?? '';
@@ -20,6 +19,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+// Ajouter une tâche
+$titre = trim($_POST['titre'] ?? '');
+$priorite = $_POST['priorite'] ?? '';
+
+if ($titre === '' || mb_strlen($titre) > 100) {
+    $erreur = 'Le titre doit contenir de 1 à 100 caractères.';
+} elseif (!in_array($priorite, $priorites, true)) {
+    $erreur = 'Priorité invalide.';
+} else {
+    $stmt = $pdo->prepare('INSERT INTO taches (titre, priorite) VALUES (?, ?)');
+    $stmt->execute([$titre, $priorite]);
+    header('Location: index.php');
+    exit;
+}
+
 
 // Lire les tâches
 $taches = $pdo->query('SELECT * FROM taches ORDER BY id DESC')->fetchAll();
@@ -48,7 +62,22 @@ $taches = $pdo->query('SELECT * FROM taches ORDER BY id DESC')->fetchAll();
 
     <ul>
         <?php foreach ($taches as $t): ?>
-            <li><?= htmlspecialchars($t['titre']) ?> (<?= htmlspecialchars($t['priorite']) ?>)</li>
+            <li>
+                <?php if ($t['terminee']): ?>
+                    <s><?= htmlspecialchars($t['titre']) ?></s>
+                <?php else: ?>
+                    <?= htmlspecialchars($t['titre']) ?>
+                <?php endif; ?>
+                (<?= htmlspecialchars($t['priorite']) ?>)
+
+                <?php if (!$t['terminee']): ?>
+                    <form method="post" style="display:inline">
+                        <input type="hidden" name="action" value="terminer">
+                        <input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
+                        <button>Terminer</button>
+                    </form>
+                <?php endif; ?>
+            </li>
         <?php endforeach; ?>
     </ul>
 </body>
