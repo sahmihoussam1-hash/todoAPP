@@ -5,6 +5,30 @@ $priorites = ['basse', 'moyenne', 'haute'];
 $erreur = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? 'ajouter';
+    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+    // Terminer une tâche
+    if ($action === 'terminer') {
+        if ($id) {
+            $stmt = $pdo->prepare('UPDATE taches SET terminee = 1 WHERE id = ?');
+            $stmt->execute([$id]);
+        }
+        header('Location: index.php');
+        exit;
+    }
+
+    // Supprimer une tâche
+    if ($action === 'supprimer') {
+        if ($id) {
+            $stmt = $pdo->prepare('DELETE FROM taches WHERE id = ?');
+            $stmt->execute([$id]);
+        }
+        header('Location: index.php');
+        exit;
+    }
+
+    // Ajouter une tâche
     $titre = trim($_POST['titre'] ?? '');
     $priorite = $_POST['priorite'] ?? '';
 
@@ -19,21 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
-// Ajouter une tâche
-$titre = trim($_POST['titre'] ?? '');
-$priorite = $_POST['priorite'] ?? '';
-
-if ($titre === '' || mb_strlen($titre) > 100) {
-    $erreur = 'Le titre doit contenir de 1 à 100 caractères.';
-} elseif (!in_array($priorite, $priorites, true)) {
-    $erreur = 'Priorité invalide.';
-} else {
-    $stmt = $pdo->prepare('INSERT INTO taches (titre, priorite) VALUES (?, ?)');
-    $stmt->execute([$titre, $priorite]);
-    header('Location: index.php');
-    exit;
-}
-
 
 // Lire les tâches
 $taches = $pdo->query('SELECT * FROM taches ORDER BY id DESC')->fetchAll();
@@ -77,6 +86,12 @@ $taches = $pdo->query('SELECT * FROM taches ORDER BY id DESC')->fetchAll();
                         <button>Terminer</button>
                     </form>
                 <?php endif; ?>
+
+                <form method="post" style="display:inline" onsubmit="return confirm('Supprimer cette tâche ?')">
+                    <input type="hidden" name="action" value="supprimer">
+                    <input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
+                    <button>Supprimer</button>
+                </form>
             </li>
         <?php endforeach; ?>
     </ul>
