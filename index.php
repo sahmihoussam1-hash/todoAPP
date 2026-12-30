@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Ajouter ou modifier : mêmes vérifications
+    // Ajouter ou modifier
     $titre = trim($_POST['titre'] ?? '');
     $priorite = $_POST['priorite'] ?? '';
 
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Tâche en cours de modification (si on a cliqué sur "Modifier")
+// Tâche en cours de modification
 $edit = null;
 $idEdit = filter_input(INPUT_GET, 'modifier', FILTER_VALIDATE_INT);
 if ($idEdit) {
@@ -58,8 +58,15 @@ if ($idEdit) {
     $edit = $stmt->fetch() ?: null;
 }
 
-// Lire les tâches
-$taches = $pdo->query('SELECT * FROM taches ORDER BY id DESC')->fetchAll();
+// Filtre (liste blanche)
+$filtre = $_GET['filtre'] ?? 'toutes';
+$sql = 'SELECT * FROM taches';
+if ($filtre === 'en_cours') {
+    $sql .= ' WHERE terminee = 0';
+} elseif ($filtre === 'terminees') {
+    $sql .= ' WHERE terminee = 1';
+}
+$taches = $pdo->query($sql . ' ORDER BY id DESC')->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -88,6 +95,12 @@ $taches = $pdo->query('SELECT * FROM taches ORDER BY id DESC')->fetchAll();
             <a href="index.php">Annuler</a>
         <?php endif; ?>
     </form>
+
+    <p>
+        <a href="index.php">Toutes</a> |
+        <a href="index.php?filtre=en_cours">En cours</a> |
+        <a href="index.php?filtre=terminees">Terminées</a>
+    </p>
 
     <ul>
         <?php foreach ($taches as $t): ?>
