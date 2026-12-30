@@ -79,59 +79,71 @@ $taches = $pdo->query($sql . ' ORDER BY id DESC')->fetchAll();
 </head>
 
 <body>
-    <h1>Ma to-do list</h1>
-    <p><?= htmlspecialchars($erreur) ?></p>
+    <main class="carte">
+        <header>
+            <h1>📝 Ma to-do list</h1>
+            <p><?= (int) $pdo->query('SELECT COUNT(*) FROM taches WHERE terminee = 0')->fetchColumn() ?> tâche(s) à faire</p>
+        </header>
 
-    <form method="post">
-        <input type="hidden" name="action" value="<?= $edit ? 'modifier' : 'ajouter' ?>">
-        <input type="hidden" name="id" value="<?= $edit ? (int) $edit['id'] : '' ?>">
-        <input type="text" name="titre" placeholder="Nouvelle tâche" maxlength="100" required
-            value="<?= htmlspecialchars($edit['titre'] ?? '') ?>">
-        <select name="priorite">
-            <?php foreach ($priorites as $p): ?>
-                <option value="<?= $p ?>" <?= ($edit['priorite'] ?? '') === $p ? 'selected' : '' ?>><?= ucfirst($p) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <button><?= $edit ? 'Enregistrer' : 'Ajouter' ?></button>
-        <?php if ($edit): ?>
-            <a href="index.php">Annuler</a>
-        <?php endif; ?>
-    </form>
+        <div class="contenu">
+            <?php if ($erreur !== ''): ?>
+                <p class="erreur"><?= htmlspecialchars($erreur) ?></p>
+            <?php endif; ?>
 
-    <p>
-        <a href="index.php">Toutes</a> |
-        <a href="index.php?filtre=en_cours">En cours</a> |
-        <a href="index.php?filtre=terminees">Terminées</a>
-    </p>
-
-    <ul>
-        <?php foreach ($taches as $t): ?>
-            <li>
-                <?php if ($t['terminee']): ?>
-                    <s><?= htmlspecialchars($t['titre']) ?></s>
-                <?php else: ?>
-                    <?= htmlspecialchars($t['titre']) ?>
+            <form method="post" class="ajout">
+                <input type="hidden" name="action" value="<?= $edit ? 'modifier' : 'ajouter' ?>">
+                <input type="hidden" name="id" value="<?= $edit ? (int) $edit['id'] : '' ?>">
+                <input type="text" name="titre" placeholder="Que devez-vous faire ?" maxlength="100" required
+                    value="<?= htmlspecialchars($edit['titre'] ?? '') ?>">
+                <select name="priorite">
+                    <?php foreach ($priorites as $p): ?>
+                        <option value="<?= $p ?>" <?= ($edit['priorite'] ?? '') === $p ? 'selected' : '' ?>><?= ucfirst($p) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button class="btn principal"><?= $edit ? 'Enregistrer' : '+ Ajouter' ?></button>
+                <?php if ($edit): ?>
+                    <a href="index.php" class="btn">Annuler</a>
                 <?php endif; ?>
-                (<?= htmlspecialchars($t['priorite']) ?>)
+            </form>
 
-                <?php if (!$t['terminee']): ?>
-                    <form method="post" style="display:inline">
-                        <input type="hidden" name="action" value="terminer">
-                        <input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
-                        <button>Terminer</button>
-                    </form>
-                <?php endif; ?>
+            <nav>
+                <a href="index.php" class="<?= $filtre === 'toutes' ? 'actif' : '' ?>">Toutes</a>
+                <a href="index.php?filtre=en_cours" class="<?= $filtre === 'en_cours' ? 'actif' : '' ?>">En cours</a>
+                <a href="index.php?filtre=terminees" class="<?= $filtre === 'terminees' ? 'actif' : '' ?>">Terminées</a>
+            </nav>
 
-                <a href="index.php?modifier=<?= (int) $t['id'] ?>">Modifier</a>
+            <?php if (!$taches): ?>
+                <p class="vide">Aucune tâche ici 🎉</p>
+            <?php endif; ?>
 
-                <form method="post" style="display:inline" onsubmit="return confirm('Supprimer cette tâche ?')">
-                    <input type="hidden" name="action" value="supprimer">
-                    <input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
-                    <button>Supprimer</button>
-                </form>
-            </li>
-        <?php endforeach; ?>
-    </ul>
+            <ul>
+                <?php foreach ($taches as $t): ?>
+                    <li class="<?= $t['terminee'] ? 'faite' : '' ?>">
+                        <span class="titre"><?= htmlspecialchars($t['titre']) ?></span>
+                        <span class="badge <?= htmlspecialchars($t['priorite']) ?>"><?= htmlspecialchars($t['priorite']) ?></span>
+
+                        <div class="actions">
+                            <?php if (!$t['terminee']): ?>
+                                <form method="post">
+                                    <input type="hidden" name="action" value="terminer">
+                                    <input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
+                                    <button class="btn vert" title="Terminer">✔</button>
+                                </form>
+                            <?php endif; ?>
+
+                            <a href="index.php?modifier=<?= (int) $t['id'] ?>" class="btn" title="Modifier">✏️</a>
+
+                            <form method="post" onsubmit="return confirm('Supprimer cette tâche ?')">
+                                <input type="hidden" name="action" value="supprimer">
+                                <input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
+                                <button class="btn rouge" title="Supprimer">🗑</button>
+                            </form>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    </main>
 </body>
 
 </html>
