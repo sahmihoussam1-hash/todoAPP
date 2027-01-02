@@ -175,6 +175,8 @@ summary { cursor: pointer; font-weight: 600; font-size: 15px; }
 .date.futur { opacity: 0.55; }
 .seance { display: block; text-align: center; font-size: 11px; padding: 2px; border: 1px dashed var(--discret); border-radius: 6px; color: var(--discret); white-space: nowrap; overflow: hidden; }
 .seance.faite-seance { background: #047857; border: 1px solid #047857; color: white; }
+.plan em { display: block; margin-top: 4px; font-style: normal; color: var(--accent); font-weight: 600; }
+.date small { display: block; text-align: center; font-size: 10px; color: var(--discret); }
 .point { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #0ea5e9; }
 .legende { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin: 14px 0 0; font-size: 12px; color: var(--discret); }
 .legende span { display: flex; align-items: center; gap: 6px; }

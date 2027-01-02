@@ -36,6 +36,7 @@ $programme = [
     5 => ['nom' => 'Legs day', 'court' => 'Legs', 'exercices' => ['Squat · 4 × 8-10', 'Presse à cuisses · 3 × 12', 'Soulevé de terre roumain · 3 × 10', 'Leg curl · 3 × 12', 'Mollets debout · 4 × 15']],
     6 => ['nom' => 'Shoulders + Arms day', 'court' => 'Épaules', 'exercices' => ['Développé épaules haltères · 4 × 10', 'Élévations latérales · 4 × 15', 'Oiseau (arrière d’épaule) · 3 × 15', 'Curl marteau · 3 × 12', 'Barre au front · 3 × 12']],
 ];
+$dureeSeance = 45; // minutes
 $joursSemaine = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
 
 $pdo->exec('CREATE TABLE IF NOT EXISTS routine (
@@ -216,7 +217,10 @@ $progression = $nbTotal > 0 ? (int) round($nbFaites * 100 / $nbTotal) : 0;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tracker</title>
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icone-192.png">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="stylesheet" href="style.css?v=9">
     <script>
         // Appliqué avant l'affichage pour éviter un flash blanc en mode sombre
         let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
@@ -286,7 +290,7 @@ $progression = $nbTotal > 0 ? (int) round($nbFaites * 100 / $nbTotal) : 0;
         </section>
 
         <details class="carte programme"<?= $seanceDuJour ? ' open' : '' ?>>
-            <summary><?= $seanceDuJour ? 'Aujourd’hui : ' . e($seanceDuJour['nom']) : 'Aujourd’hui : repos' ?></summary>
+            <summary><?= $seanceDuJour ? 'Aujourd’hui : ' . e($seanceDuJour['nom']) . ' · ' . $dureeSeance . ' min' : 'Aujourd’hui : repos' ?></summary>
             <?php if ($seanceDuJour): ?>
                 <ol>
                     <?php foreach ($seanceDuJour['exercices'] as $exercice): ?>
@@ -296,7 +300,7 @@ $progression = $nbTotal > 0 ? (int) round($nbFaites * 100 / $nbTotal) : 0;
             <?php endif; ?>
             <div class="plan">
                 <?php foreach ($programme as $numero => $seance): ?>
-                    <span class="<?= $numero === (int) $aujourdhui->format('N') ? 'actif' : '' ?>"><b><?= $joursSemaine[$numero] ?></b><?= e($seance['nom']) ?></span>
+                    <span class="<?= $numero === (int) $aujourdhui->format('N') ? 'actif' : '' ?>"><b><?= $joursSemaine[$numero] ?></b><?= e($seance['nom']) ?><em><?= $dureeSeance ?> min</em></span>
                 <?php endforeach; ?>
             </div>
         </details>
@@ -405,6 +409,7 @@ $progression = $nbTotal > 0 ? (int) round($nbFaites * 100 / $nbTotal) : 0;
                         </div>
                         <?php if ($j['seance']): ?>
                             <span class="seance<?= $j['sport'] ? ' faite-seance' : '' ?>"><?= e($j['seance']) ?></span>
+                            <small><?= $dureeSeance ?> min</small>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
@@ -484,7 +489,7 @@ $progression = $nbTotal > 0 ? (int) round($nbFaites * 100 / $nbTotal) : 0;
         setInterval(saluer, 60 * 1000);
 
         // Minuteur de séance (45 minutes) : l'état est gardé quand la page se recharge
-        const DUREE = 45 * 60 * 1000;
+        const DUREE = <?= $dureeSeance ?> * 60 * 1000;
         let minuteur = { fin: null, reste: DUREE };
         try { minuteur = JSON.parse(localStorage.getItem('seance')) || minuteur; } catch (e) {}
 
